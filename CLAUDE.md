@@ -10,7 +10,7 @@
 
 ## ⚠️ Critical: This Is Next.js 16
 
-This project runs Next.js **16.2.2**, which has breaking changes from all prior versions:
+This project runs Next.js **16.4.6**, which has breaking changes from all prior versions:
 
 | Breaking Change | Detail |
 |---|---|
@@ -25,7 +25,7 @@ This project runs Next.js **16.2.2**, which has breaking changes from all prior 
 
 | Layer | Choice | Notes |
 |---|---|---|
-| Framework | Next.js 16.2.2 (App Router) | See breaking changes above |
+| Framework | Next.js 16.4.6 (App Router) | See breaking changes above |
 | Language | TypeScript 5.x | — |
 | Styling | Tailwind CSS v4 | Config via `@theme {}` in `globals.css` — **not** `tailwind.config.ts` |
 | UI Primitives | shadcn/ui (Radix UI) | — |

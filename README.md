@@ -4,7 +4,7 @@ Career coaching platform for Thryve Growth Co.: clients book sessions, pay throu
 
 ## Stack
 
-Next.js 16.2 (App Router, `src/proxy.ts` instead of middleware), React 19, TypeScript, Tailwind CSS v4, Supabase (database and auth, migrations in `supabase/`), Stripe, Resend for email, Vercel Analytics. Vercel deploys `main`.
+Next.js 16.4 (App Router, `src/proxy.ts` instead of middleware), React 19, TypeScript, Tailwind CSS v4, Supabase (database and auth, migrations in `supabase/`), Stripe, Resend for email, Vercel Analytics. Vercel deploys `main`.
 
 Read `CLAUDE.md` and `AGENTS.md` before changing code: Next.js 16 has breaking changes.
 

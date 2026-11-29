@@ -8,7 +8,7 @@ Technical reference for developers and future Claude Code sessions. For admin wo
 
 | Layer | Choice | Version |
 |---|---|---|
-| Framework | Next.js (App Router) | 16.2.2 |
+| Framework | Next.js (App Router) | 16.4.6 |
 | Language | TypeScript | 5.x |
 | Styling | Tailwind CSS | v4 (config via `@theme {}` in `globals.css`, not `tailwind.config.ts`) |
 | UI Primitives | shadcn/ui (Radix UI) | — |
