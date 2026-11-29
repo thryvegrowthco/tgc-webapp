@@ -221,15 +221,20 @@ function useMediaSearch<T>(active: boolean, endpoint: string) {
   const [query, setQuery] = React.useState("");
   const debounced = useDebounced(query, 350);
   const [items, setItems] = React.useState<T[]>([]);
-  const [loading, setLoading] = React.useState(false);
   const [configured, setConfigured] = React.useState<boolean | null>(null);
+  // URL of the last request that finished. Loading is derived from it rather
+  // than set at the start of the effect: we're loading while the current URL
+  // hasn't finished yet.
+  const [settledUrl, setSettledUrl] = React.useState<string | null>(null);
   const reqRef = React.useRef(0);
+
+  const url = `${endpoint}?q=${encodeURIComponent(debounced)}`;
+  const loading = active && settledUrl !== url;
 
   React.useEffect(() => {
     if (!active) return;
     const id = ++reqRef.current;
-    setLoading(true);
-    fetch(`${endpoint}?q=${encodeURIComponent(debounced)}`)
+    fetch(url)
       .then((r) => r.json())
       .then((json: { configured?: boolean; items?: T[] }) => {
         if (id !== reqRef.current) return; // stale
@@ -241,9 +246,9 @@ function useMediaSearch<T>(active: boolean, endpoint: string) {
         setItems([]);
       })
       .finally(() => {
-        if (id === reqRef.current) setLoading(false);
+        if (id === reqRef.current) setSettledUrl(url);
       });
-  }, [active, debounced, endpoint]);
+  }, [active, url]);
 
   return { query, setQuery, items, loading, configured };
 }

@@ -4,21 +4,7 @@ import * as React from "react";
 import Link from "next/link";
 import { X } from "lucide-react";
 import { Button } from "@/components/ui/button";
-
-const CONSENT_KEY = "cookie_consent";
-const CONSENT_EVENT = "thryve:consent-change";
-
-type Decision = "accepted" | "rejected";
-
-function persist(decision: Decision): void {
-  try {
-    window.localStorage.setItem(CONSENT_KEY, decision);
-    window.dispatchEvent(new CustomEvent(CONSENT_EVENT, { detail: decision }));
-  } catch {
-    // localStorage may be blocked in private/strict-cookie modes — silently
-    // fall back to "no consent recorded" which keeps tracking off.
-  }
-}
+import { persistConsent, useConsent, type Decision } from "@/lib/tracking/consent";
 
 /**
  * Bottom-anchored cookie consent bar. Renders only when no decision has been
@@ -34,34 +20,29 @@ function persist(decision: Decision): void {
  * providers with per-provider opt-outs, and that list changes when Rachel toggles
  * one in /admin/integrations, while this sentence does not have to.
  *
- * Uses two render passes (initial null + post-mount read) to stay
- * hydration-safe — the server emits nothing, the client decides once mounted.
+ * Hydration-safe: useConsent() reports "unknown" on the server and during
+ * hydration, so the server emits nothing and the client decides right after.
+ * Shows only when nothing is stored ("none"); blocked localStorage counts as
+ * decided so the visitor isn't pestered.
  */
 export function CookieConsent() {
-  const [mounted, setMounted] = React.useState(false);
-  const [hasDecision, setHasDecision] = React.useState(true);
+  const consent = useConsent();
+  // Hides the bar on click even when localStorage refuses the write.
+  const [dismissed, setDismissed] = React.useState(false);
 
-  React.useEffect(() => {
-    setMounted(true);
-    try {
-      const stored = window.localStorage.getItem(CONSENT_KEY);
-      setHasDecision(stored === "accepted" || stored === "rejected");
-    } catch {
-      // localStorage blocked — treat as decided (don't pester the user).
-      setHasDecision(true);
-    }
-  }, []);
+  if (consent !== "none" || dismissed) return null;
 
-  if (!mounted || hasDecision) return null;
+  function decide(decision: Decision) {
+    persistConsent(decision);
+    setDismissed(true);
+  }
 
   function handleAccept() {
-    persist("accepted");
-    setHasDecision(true);
+    decide("accepted");
   }
 
   function handleReject() {
-    persist("rejected");
-    setHasDecision(true);
+    decide("rejected");
   }
 
   return (

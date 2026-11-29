@@ -63,11 +63,14 @@ export function Header() {
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
-  // Close mobile menu on route change
-  React.useEffect(() => {
+  // Close mobile menu on route change (adjusted during render, per react.dev
+  // "You Might Not Need an Effect").
+  const [prevPathname, setPrevPathname] = React.useState(pathname);
+  if (pathname !== prevPathname) {
+    setPrevPathname(pathname);
     setMobileOpen(false);
     setServicesOpen(false);
-  }, [pathname]);
+  }
 
   // Lock body scroll when mobile menu open
   React.useEffect(() => {

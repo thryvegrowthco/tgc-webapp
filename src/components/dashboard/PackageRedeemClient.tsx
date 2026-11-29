@@ -33,9 +33,12 @@ export function PackageRedeemClient({ packageId }: { packageId: string }) {
     }
   }, []);
 
-  React.useEffect(() => {
-    if (open) loadMonth(new Date());
-  }, [open, loadMonth]);
+  // Load this month's open dates as the picker opens (in the click handler
+  // rather than an effect, per react.dev "You Might Not Need an Effect").
+  function openPicker() {
+    setOpen(true);
+    loadMonth(new Date());
+  }
 
   async function onSelectDate(date: Date | undefined) {
     setSelectedDate(date);
@@ -69,7 +72,7 @@ export function PackageRedeemClient({ packageId }: { packageId: string }) {
 
   if (!open) {
     return (
-      <Button onClick={() => setOpen(true)} className="mt-1">
+      <Button onClick={openPicker} className="mt-1">
         Book your next session
       </Button>
     );

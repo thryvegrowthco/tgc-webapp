@@ -152,11 +152,16 @@ export function SessionEditorDrawer({
   const [notifyCancel, setNotifyCancel] = React.useState(false);
   const [deleteText, setDeleteText] = React.useState("");
 
-  // Computed after mount (reading the clock during render is impure).
+  // Only the open drawer uses this, so it is computed as the drawer opens
+  // (reading the clock during render is impure). Every action that changes the
+  // session closes the drawer, so a reopen always sees the current sessionAt.
   const [isFuture, setIsFuture] = React.useState(false);
-  React.useEffect(() => {
-    setIsFuture(!!booking.sessionAt && new Date(booking.sessionAt).getTime() > Date.now());
-  }, [booking.sessionAt]);
+  function handleOpenChange(next: boolean) {
+    if (next) {
+      setIsFuture(!!booking.sessionAt && new Date(booking.sessionAt).getTime() > Date.now());
+    }
+    setOpen(next);
+  }
   const canReassign = !!clients && isFuture && booking.workflowStatus !== "cancelled";
   const reassignTargets = (clients ?? []).filter((c) => c.id !== booking.clientId);
 
@@ -259,7 +264,7 @@ export function SessionEditorDrawer({
   }
 
   return (
-    <Dialog.Root open={open} onOpenChange={setOpen}>
+    <Dialog.Root open={open} onOpenChange={handleOpenChange}>
       <Dialog.Trigger asChild>
         <button
           type="button"

@@ -22,9 +22,12 @@ export function ResourceToggle({ id, enabled, title }: ResourceToggleProps) {
   const [pending, startTransition] = React.useTransition();
 
   // Keep local state in sync if the server data changes from elsewhere.
-  React.useEffect(() => {
+  // (Adjusted during render, per react.dev "You Might Not Need an Effect".)
+  const [prevEnabled, setPrevEnabled] = React.useState(enabled);
+  if (enabled !== prevEnabled) {
+    setPrevEnabled(enabled);
     setOptimistic(enabled);
-  }, [enabled]);
+  }
 
   function handleClick() {
     const next = !optimistic;

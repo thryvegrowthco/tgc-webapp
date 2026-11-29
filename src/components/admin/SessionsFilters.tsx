@@ -37,10 +37,13 @@ export function SessionsFilters({
   const [search, setSearch] = React.useState(q);
 
   // Keep the input in sync when the committed query changes elsewhere
-  // (browser back/forward, a cleared filter, etc.).
-  React.useEffect(() => {
+  // (browser back/forward, a cleared filter, etc.). Adjusted during render,
+  // per react.dev "You Might Not Need an Effect".
+  const [prevQ, setPrevQ] = React.useState(q);
+  if (q !== prevQ) {
+    setPrevQ(q);
     setSearch(q);
-  }, [q]);
+  }
 
   const buildHref = React.useCallback(
     (next: { status?: string; q?: string }) => {

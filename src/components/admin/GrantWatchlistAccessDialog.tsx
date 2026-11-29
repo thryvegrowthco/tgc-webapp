@@ -32,12 +32,15 @@ export function GrantWatchlistAccessDialog({
   const [until, setUntil] = React.useState("");
 
   // Reset whenever the dialog reopens so a previous entry can't leak through.
-  React.useEffect(() => {
+  // Adjusted during render, per react.dev "You Might Not Need an Effect".
+  const [prevOpen, setPrevOpen] = React.useState(open);
+  if (open !== prevOpen) {
+    setPrevOpen(open);
     if (open) {
       setNote("");
       setUntil("");
     }
-  }, [open]);
+  }
 
   const today = new Date().toISOString().slice(0, 10);
 

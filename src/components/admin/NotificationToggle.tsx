@@ -18,9 +18,13 @@ export function NotificationToggle({ settingKey, enabled, label }: Props) {
   const [optimistic, setOptimistic] = React.useState(enabled);
   const [pending, startTransition] = React.useTransition();
 
-  React.useEffect(() => {
+  // Follow the server value when it changes (adjusting state during render,
+  // per react.dev "You Might Not Need an Effect").
+  const [prevEnabled, setPrevEnabled] = React.useState(enabled);
+  if (enabled !== prevEnabled) {
+    setPrevEnabled(enabled);
     setOptimistic(enabled);
-  }, [enabled]);
+  }
 
   function handleClick() {
     const next = !optimistic;

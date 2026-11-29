@@ -34,9 +34,12 @@ export function ClientSessionActions({ bookingId }: { bookingId: string }) {
     }
   }, []);
 
-  React.useEffect(() => {
-    if (mode === "reschedule") loadMonth(new Date());
-  }, [mode, loadMonth]);
+  // Load this month's open dates as the picker opens (in the click handler
+  // rather than an effect, per react.dev "You Might Not Need an Effect").
+  function startReschedule() {
+    setMode("reschedule");
+    loadMonth(new Date());
+  }
 
   async function onSelectDate(date: Date | undefined) {
     setSelectedDate(date);
@@ -85,7 +88,7 @@ export function ClientSessionActions({ bookingId }: { bookingId: string }) {
       <div className="flex items-center gap-3">
         <button
           type="button"
-          onClick={() => setMode("reschedule")}
+          onClick={startReschedule}
           className="inline-flex items-center gap-1.5 text-sm font-medium text-brand-700 hover:text-brand-800"
         >
           <CalendarClock className="h-4 w-4" /> Reschedule

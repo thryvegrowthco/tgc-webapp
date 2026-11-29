@@ -43,6 +43,13 @@ type IdeaRow = { id: string; body: string; created_at: string };
 type TopLinkRow = { url: string; click_count: number; issue_id: string };
 type AggregatedLink = { url: string; totalClicks: number; issuesCount: number };
 
+// A server component renders once per request, so reading the clock is fine;
+// it sits outside the component because react-hooks/purity flags Date.now()
+// in a component body.
+function isoDaysAgo(days: number): string {
+  return new Date(Date.now() - days * 24 * 60 * 60 * 1000).toISOString();
+}
+
 export default async function NewsletterDashboardPage() {
   const supabase = createServiceClient();
 
@@ -51,7 +58,7 @@ export default async function NewsletterDashboardPage() {
     .select("*", { count: "exact", head: true })
     .is("unsubscribed_at", null);
 
-  const thirtyDaysAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString();
+  const thirtyDaysAgo = isoDaysAgo(30);
   const { count: newThisMonth } = await supabase
     .from("newsletter_subscribers")
     .select("*", { count: "exact", head: true })

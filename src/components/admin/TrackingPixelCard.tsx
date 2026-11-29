@@ -36,10 +36,15 @@ export function TrackingPixelCard({ pixel }: { pixel: TrackingPixel }) {
   const [pending, startTransition] = React.useTransition();
 
   // Re-sync when the server payload changes (e.g., after router.refresh()).
-  React.useEffect(() => {
+  // Adjusted during render, per react.dev "You Might Not Need an Effect".
+  const [prevPixelId, setPrevPixelId] = React.useState(pixel.pixel_id);
+  const [prevEnabled, setPrevEnabled] = React.useState(pixel.enabled);
+  if (pixel.pixel_id !== prevPixelId || pixel.enabled !== prevEnabled) {
+    setPrevPixelId(pixel.pixel_id);
+    setPrevEnabled(pixel.enabled);
     setPixelId(pixel.pixel_id ?? "");
     setEnabled(pixel.enabled);
-  }, [pixel.pixel_id, pixel.enabled]);
+  }
 
   const dirty =
     (pixelId.trim() || null) !== (pixel.pixel_id ?? null) || enabled !== pixel.enabled;
